@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070709" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RoadBee 021" />
+  <title>RoadBee 021 — Black Label</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #070709;
+      --bg-elev: #0e0f13;
+      --card: rgba(20, 21, 27, 0.86);
+      --card-solid: #14151b;
+      --border: rgba(212, 175, 106, 0.16);
+      --border-strong: rgba(212, 175, 106, 0.42);
+      --gold: #d4af6a;
+      --gold-bright: #f2d79a;
+      --gold-dim: rgba(212, 175, 106, 0.12);
+      --text: #f4f1ea;
+      --muted: #98938a;
+      --ok: #3cd08a;
+      --warn: #e8a848;
+      --danger: #e45c5c;
+      --radius: 20px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(212, 175, 106, 0.14), transparent 48%),
+        repeating-linear-gradient(135deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 8px);
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) 14px calc(98px + var(--safe-bottom));
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 2px 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(145deg, #1b1812, #0b0b0e);
+      border: 1px solid var(--border-strong);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 13px; letter-spacing: 0.5px;
+      color: var(--gold-bright);
+      box-shadow: 0 0 18px rgba(212, 175, 106, 0.16);
+    }
+    .brand-title {
+      font-size: 15px; font-weight: 700; letter-spacing: 1.4px;
+      color: var(--text); text-transform: uppercase;
+    }
+    .brand-sub {
+      font-size: 10px; letter-spacing: 2.2px; color: var(--gold);
+      text-transform: uppercase; margin-top: 2px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--gold-bright); border-radius: 999px;
+      padding: 6px 11px; font-size: 11px; font-weight: 600;
+      letter-spacing: 0.4px; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 5px;
+    }
+    .pill-btn:active { transform: scale(0.96); }
+    .pill-btn.install-btn {
+      background: linear-gradient(135deg, #d4af6a, #b38942);
+      color: #0b0a08; border: none; display: none;
+    }
+
+    /* Vehicle Switcher */
+    .garage-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px;
+      scrollbar-width: none;
+    }
+    .garage-strip::-webkit-scrollbar { display: none; }
+    .veh-chip {
+      flex: 0 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 108px;
+    }
+    .veh-chip.active {
+      background: linear-gradient(145deg, rgba(212,175,106,0.2), rgba(20,21,27,0.95));
+      border-color: var(--gold);
+      box-shadow: 0 6px 18px rgba(212, 175, 106, 0.14);
+    }
+    .veh-name { font-size: 12.5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+    .veh-meta { font-size: 10.5px; color: var(--gold); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 1.8px;
+      text-transform: uppercase; color: var(--gold);
+    }
+
+    /* Speedometer Gauge */
+    .cockpit-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 6px 0 4px;
+    }
+    .dial-box { position: relative; width: 230px; height: 196px; }
+    .dial-svg { width: 100%; height: 100%; overflow: visible; }
+    .dial-center {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding-top: 14px;
+    }
+    .dial-val {
+      font-size: 46px; font-weight: 800; letter-spacing: -1px;
+      line-height: 1; font-variant-numeric: tabular-nums;
+      background: linear-gradient(180deg, #ffffff, #e8c987);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .dial-unit {
+      font-size: 11px; letter-spacing: 2px; color: var(--muted);
+      text-transform: uppercase; margin-top: 4px;
+    }
+    .status-badge {
+      margin-top: 8px; padding: 4px 12px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; letter-spacing: 1.4px;
+      text-transform: uppercase; border: 1px solid currentColor;
+    }
+    .status-ok { color: var(--ok); background: rgba(60,208,138,0.1); }
+    .status-warn { color: var(--warn); background: rgba(232,168,72,0.12); }
+    .status-danger { color: var(--danger); background: rgba(228,92,92,0.12); }
+
+    /* Telemetry Grid */
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 12px; width: 100%;
+    }
+    .stat-tile {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px; padding: 10px 8px; text-align: center;
+    }
+    .stat-lbl { font-size: 9.5px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+    .stat-num { font-size: 15px; font-weight: 700; color: var(--text); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .stat-num.gold { color: var(--gold-bright); }
+
+    /* Buttons */
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; width: 100%; }
+    .btn {
+      border: none; border-radius: 14px; padding: 13px 14px;
+      font-size: 12px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold {
+      background: linear-gradient(135deg, #e5c37e, #b68c44);
+      color: #090806; box-shadow: 0 8px 22px rgba(212, 175, 106, 0.24);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #e45c5c, #b53434);
+      color: #fff;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border); color: var(--gold-bright);
+    }
+    .btn-full { width: 100%; margin-top: 10px; }
+
+    /* Inputs */
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block; font-size: 10.5px; letter-spacing: 1.2px;
+      color: var(--muted); text-transform: uppercase; margin-bottom: 6px;
+    }
+    .input, select {
+      width: 100%; padding: 12px 13px; border-radius: 12px;
+      background: #0a0b0f; border: 1px solid var(--border);
+      color: var(--text); font-size: 14px; outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .input:focus, select:focus { border-color: var(--gold); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Chips */
+    .chip-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
+    .mini-chip {
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer;
+    }
+    .mini-chip.active {
+      background: var(--gold); color: #090806; border-color: var(--gold);
+    }
+
+    /* Receipt Card */
+    .receipt {
+      background: linear-gradient(180deg, rgba(212,175,106,0.09), rgba(12,13,18,0.95));
+      border: 1px dashed var(--border-strong);
+      border-radius: 16px; padding: 14px; margin-top: 10px;
+    }
+    .receipt-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0; font-size: 13px; color: var(--muted);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .receipt-row strong { color: var(--text); font-variant-numeric: tabular-nums; }
+    .receipt-total {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding-top: 12px; margin-top: 4px;
+    }
+    .receipt-total .amt {
+      font-size: 26px; font-weight: 800; color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Comparison Bars */
+    .bar-item { margin-bottom: 10px; }
+    .bar-head {
+      display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;
+    }
+    .bar-track {
+      height: 8px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, #9f7937, #f2d79a);
+      transition: width 0.35s ease;
+    }
+
+    /* List Items */
+    .log-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+      gap: 10px;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .log-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .log-right { text-align: right; flex-shrink: 0; }
+    .log-amt { font-size: 14px; font-weight: 700; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+    .del-btn {
+      background: none; border: none; color: #7a746c; font-size: 11px;
+      cursor: pointer; padding: 3px 0 0; text-decoration: underline;
+    }
+
+    /* Views */
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Bottom Nav + Floating Gold Orb */
+    .bottom-nav {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(10px + var(--safe-bottom));
+      width: calc(100% - 24px); max-width: 456px;
+      background: rgba(14, 15, 20, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      display: grid; grid-template-columns: 1fr 1fr 64px 1fr 1fr;
+      align-items: center; padding: 6px 6px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+      z-index: 40;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 6px 2px; font-size: 10px; font-weight: 600;
+      letter-spacing: 0.6px; text-transform: uppercase; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--gold-bright); }
+    .nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+    .fab-wrap { display: flex; justify-content: center; }
+    .fab {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(145deg, #f3d796, #ad823a);
+      border: 3px solid #09090c;
+      color: #090806; font-size: 28px; font-weight: 500;
+      display: grid; place-items: center; cursor: pointer;
+      margin-top: -24px;
+      box-shadow: 0 8px 24px rgba(212, 175, 106, 0.45);
+    }
+    .fab:active { transform: scale(0.93); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(4,4,6,0.82);
+      backdrop-filter: blur(6px); display: none;
+      align-items: flex-end; justify-content: center; z-index: 80;
+      padding: 12px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 460px;
+      background: #121319; border: 1px solid var(--border-strong);
+      border-radius: 24px; padding: 18px 16px calc(18px + var(--safe-bottom));
+      max-height: 88vh; overflow-y: auto;
+    }
+
+    /* Stealth PIN Overlay */
+    .pin-screen {
+      position: fixed; inset: 0; z-index: 120;
+      background: #060608;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .pin-screen.open { display: flex; }
+    .pin-dots { display: flex; gap: 14px; margin: 22px 0 28px; }
+    .pin-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 1.5px solid var(--gold); background: transparent;
+      transition: background 0.15s;
+    }
+    .pin-dot.filled { background: var(--gold-bright); box-shadow: 0 0 12px var(--gold); }
+    .keypad {
+      display: grid; grid-template-columns: repeat(3, 72px); gap: 14px;
+    }
+    .key {
+      height: 62px; border-radius: 16px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      color: var(--text); font-size: 22px; font-weight: 600; cursor: pointer;
+    }
+    .key:active { background: var(--gold-dim); border-color: var(--gold); }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: calc(16px + var(--safe-top)); left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #1a1813; border: 1px solid var(--gold);
+      color: var(--gold-bright); padding: 10px 18px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; z-index: 150;
+      transition: transform 0.25s ease; white-space: nowrap;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.6);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .switch {
+      width: 46px; height: 26px; border-radius: 999px;
+      background: #232530; border: 1px solid var(--border);
+      position: relative; cursor: pointer; transition: background 0.2s;
+    }
+    .switch.on { background: var(--gold); }
+    .switch::after {
+      content: ""; position: absolute; top: 3px; left: 3px;
+      width: 18px; height: 18px; border-radius: 50%; background: #fff;
+      transition: transform 0.2s;
+    }
+    .switch.on::after { transform: translateX(20px); background: #090806; }
+  </style>
+</head>
+<body>
+  <!-- Stealth PIN Lock Screen -->
+  <div id="pinScreen" class="pin-screen">
+    <div class="brand-mark" style="width:56px;height:56px;font-size:18px;border-radius:16px;">021</div>
+    <div style="margin-top:14px;font-size:14px;letter-spacing:2.4px;color:var(--gold);text-transform:uppercase;font-weight:700;">RoadBee 021 • Locked</div>
+    <div id="pinHint" style="font-size:12px;color:var(--muted);margin-top:6px;">Enter 4-Digit Stealth PIN</div>
+    <div class="pin-dots">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="keypad">
+      <button class="key" onclick="pinKey('1')">1</button>
+      <button class="key" onclick="pinKey('2')">2</button>
+      <button class="key" onclick="pinKey('3')">3</button>
+      <button class="key" onclick="pinKey('4')">4</button>
+      <button class="key" onclick="pinKey('5')">5</button>
+      <button class="key" onclick="pinKey('6')">6</button>
+      <button class="key" onclick="pinKey('7')">7</button>
+      <button class="key" onclick="pinKey('8')">8</button>
+      <button class="key" onclick="pinKey('9')">9</button>
+      <button class="key" style="font-size:12px;color:var(--muted);" onclick="pinClear()">CLR</button>
+      <button class="key" onclick="pinKey('0')">0</button>
+      <button class="key" style="font-size:14px;color:var(--gold);" onclick="pinBack()">⌫</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Saved</div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark">021</div>
+        <div>
+          <div class="brand-title">RoadBee 021</div>
+          <div class="brand-sub">Black Label • Offline</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="installBtn" class="pill-btn install-btn" onclick="triggerInstall()">⬇ Install</button>
+        <button id="lockTopBtn" class="pill-btn" onclick="lockNow()" style="display:none;">🔒 Lock</button>
+      </div>
+    </div>
+
+    <!-- 5-Vehicle One-Tap Switcher -->
+    <div id="garageStrip" class="garage-strip"></div>
+
+    <!-- VIEW 1: COCKPIT -->
+    <section id="view-cockpit" class="view active">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title" id="cockpitVehTitle">SPLENDOR+ • COCKPIT</span>
+          <span style="font-size:11px;color:var(--muted);" id="fuelRateTag">₹109/L</span>
+        </div>
+
+        <div class="cockpit-wrap">
+          <div class="dial-box">
+            <svg class="dial-svg" viewBox="0 0 220 190">
+              <defs>
+                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#9e7835" />
+                  <stop offset="60%" stop-color="#d4af6a" />
+                  <stop offset="100%" stop-color="#f8e3b0" />
+                </linearGradient>
+              </defs>
+              <!-- Background arc -->
+              <path d="M 32 158 A 88 88 0 1 1 188 158" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="11" stroke-linecap="round" />
+              <!-- Active progress arc -->
+              <path id="dialArc" d="M 32 158 A 88 88 0 1 1 188 158" fill="none" stroke="url(#goldGrad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="362" stroke-dashoffset="120" style="transition: stroke-dashoffset 0.4s ease;" />
+            </svg>
+            <div class="dial-center">
+              <div id="dialValue" class="dial-val">0.0</div>
+              <div id="dialUnit" class="dial-unit">KM/H • READY</div>
+              <div id="rideStatusBadge" class="status-badge status-ok">STANDBY</div>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-tile">
+              <div class="stat-lbl">Ride Dist</div>
+              <div id="liveDist" class="stat-num gold">0.00 km</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-lbl">Est. Cost</div>
+              <div id="liveCost" class="stat-num">₹0</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-lbl">Rate / km</div>
+              <div id="vehCostPerKm" class="stat-num">₹1.82</div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="liveRideBtn" class="btn btn-gold" onclick="toggleLiveRide()">Start Live Ride</button>
+            <button id="demoRideBtn" class="btn btn-ghost" onclick="toggleDemoRide()">Demo Ride</button>
+          </div>
+          <button class="btn btn-ghost btn-full" onclick="openManualRideModal()">+ Manual Ride Log</button>
+        </div>
+      </div>
+
+      <!-- Recent Rides -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Recent Rides</span>
+          <span style="font-size:11px;color:var(--muted);" id="totalRidesCount">0 trips</span>
+        </div>
+        <div id="recentRidesList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SPLIT & COMPARE -->
+    <section id="view-split" class="view">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Trip Cost & Friend Split</span>
+          <span style="font-size:11px;color:var(--gold);" id="splitVehBadge">Splendor+</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Distance (km)</label>
+            <input id="spDist" type="number" class="input" value="40" min="1" step="0.5" oninput="calcSplit()" />
+          </div>
+          <div class="field">
+            <label>Extra (Chai / Toll ₹)</label>
+            <input id="spExtra" type="number" class="input" value="0" min="0" oninput="calcSplit()" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Friends Sharing (1 – 6)</label>
+          <div id="friendChips" class="chip-row"></div>
+        </div>
+
+        <div class="toggle-row" style="border:none;padding:4px 0 8px;">
+          <span style="font-size:13px;color:var(--text);">Round Trip (येऊन-जाऊन ×2)</span>
+          <div id="roundTripSwitch" class="switch" onclick="toggleRoundTrip()"></div>
+        </div>
+
+        <div class="receipt">
+          <div class="receipt-row"><span>Total Distance</span><strong id="rcDist">40 km</strong></div>
+          <div class="receipt-row"><span>Fuel Needed</span><strong id="rcFuel">0.67 L</strong></div>
+          <div class="receipt-row"><span>Fuel Cost</span><strong id="rcFuelCost">₹73</strong></div>
+          <div class="receipt-row"><span>Total Trip Expense</span><strong id="rcTotal">₹73</strong></div>
+          <div class="receipt-total">
+            <div>
+              <div style="font-size:10px;letter-spacing:1.4px;color:var(--gold);text-transform:uppercase;">Per Friend Share</div>
+              <div id="rcPerNote" style="font-size:11px;color:var(--muted);">Split among 2 friends</div>
+            </div>
+            <div id="rcPerHead" class="amt">₹37</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-gold" onclick="copyMarathiReceipt()">Copy WhatsApp</button>
+          <button class="btn btn-ghost" onclick="saveSplitToLog()">Save Trip</button>
+        </div>
+      </div>
+
+      <!-- 5-Vehicle Range Comparison -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">5-Vehicle Range Compare</span>
+          <span id="cmpBudgetLbl" style="font-size:12px;color:var(--gold-bright);font-weight:700;">₹100</span>
+        </div>
+        <div id="budgetChips" class="chip-row"></div>
+        <div id="compareBars"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: LOGBOOK -->
+    <section id="view-logbook" class="view">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Logbook Overview</span>
+          <span style="font-size:11px;color:var(--muted);">All Vehicles</span>
+        </div>
+        <div class="stat-grid" style="margin-top:0;">
+          <div class="stat-tile">
+            <div class="stat-lbl">Total km</div>
+            <div id="lbKm" class="stat-num gold">0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-lbl">Fuel + Exp</div>
+            <div id="lbSpend" class="stat-num">₹0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-lbl">Entries</div>
+            <div id="lbEntries" class="stat-num">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Running Cost (₹ / km)</span>
+          <span style="font-size:11px;color:var(--muted);">Lower is cheaper</span>
+        </div>
+        <div id="costPerKmBars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Fuel & Expense History</span>
+        </div>
+        <div id="expenseHistoryList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: VAULT & SETUP -->
+    <section id="view-vault" class="view">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Paper Vault (RC • Ins • PUC)</span>
+          <button class="pill-btn" onclick="openDocModal()">+ Add Doc</button>
+        </div>
+        <div id="vaultDocsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Garage & Fuel Settings</span>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Petrol Rate (₹/L)</label>
+            <input id="cfgPetrol" type="number" class="input" step="0.5" onchange="saveFuelRates()" />
+          </div>
+          <div class="field">
+            <label>Diesel Rate (₹/L)</label>
+            <input id="cfgDiesel" type="number" class="input" step="0.5" onchange="saveFuelRates()" />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:13px;font-weight:600;">Swift 2009 Fuel Mode</div>
+            <div id="swiftFuelSub" style="font-size:11px;color:var(--muted);">Petrol (16 km/L)</div>
+          </div>
+          <button class="pill-btn" onclick="toggleSwiftFuel()">Switch Fuel</button>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div style="font-size:10.5px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">Edit Vehicle Mileage (km/L)</div>
+          <div id="mileageEditors"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Stealth Security & Offline Backup</span>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:13px;font-weight:600;">4-Digit Stealth PIN Lock</div>
+            <div style="font-size:11px;color:var(--muted);">Default PIN: 0210</div>
+          </div>
+          <div id="pinToggleSwitch" class="switch" onclick="togglePinLock()"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="changePinPrompt()">Change PIN</button>
+          <button class="btn btn-ghost" onclick="exportBackup()">Export .JSON</button>
+        </div>
+        <button class="btn btn-ghost btn-full" onclick="document.getElementById('importFile').click()">Import .JSON Backup</button>
+        <input id="importFile" type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="cockpit" onclick="switchTab('cockpit')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/></svg>
+      Cockpit
+    </button>
+    <button class="nav-btn" data-tab="split" onclick="switchTab('split')">
+      <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+      Split
+    </button>
+    <div class="fab-wrap">
+      <button class="fab" onclick="openQuickAddModal()" title="Quick Add">+</button>
+    </div>
+    <button class="nav-btn" data-tab="logbook" onclick="switchTab('logbook')">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Logbook
+    </button>
+    <button class="nav-btn" data-tab="vault" onclick="switchTab('vault')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Vault
+    </button>
+  </nav>
+
+  <!-- Quick Add Expense Modal -->
+  <div id="quickModal" class="modal-bg" onclick="closeModal(event, 'quickModal')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="card-head">
+        <span class="card-title">Quick Entry • <span id="qaVehName">Splendor+</span></span>
+        <button class="pill-btn" onclick="hideModal('quickModal')">✕</button>
+      </div>
+      <div class="chip-row" id="qaTypeChips">
+        <button class="mini-chip active" onclick="setQaType('Fuel', this)">⛽ Fuel</button>
+        <button class="mini-chip" onclick="setQaType('Service', this)">🔧 Service</button>
+        <button class="mini-chip" onclick="setQaType('Food/Chai', this)">☕ Food/Chai</button>
+        <button class="mini-chip" onclick="setQaType('Odometer', this)">📟 Odo</button>
+      </div>
+      <div class="chip-row">
+        <button class="mini-chip" onclick="document.getElementById('qaAmt').value=50">₹50</button>
+        <button class="mini-chip" onclick="document.getElementById('qaAmt').value=100">₹100</button>
+        <button class="mini-chip" onclick="document.getElementById('qaAmt').value=200">₹200</button>
+        <button class="mini-chip" onclick="document.getElementById('qaAmt').value=500">₹500</button>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Amount (₹) / Odo km</label>
+          <input id="qaAmt" type="number" class="input" placeholder="100" />
+        </div>
+        <div class="field">
+          <label>Note</label>
+          <input id="qaNote" type="text" class="input" placeholder="Petrol pump / Chai" />
+        </div>
+      </div>
+      <button class="btn btn-gold btn-full" onclick="saveQuickEntry()">Save Entry</button>
+    </div>
+  </div>
+
+  <!-- Manual Ride Modal -->
+  <div id="manualRideModal" class="modal-bg" onclick="closeModal(event, 'manualRideModal')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="card-head">
+        <span class="card-title">Manual Ride Log</span>
+        <button class="pill-btn" onclick="hideModal('manualRideModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>Route / Title</label>
+        <input id="mrTitle" type="text" class="input" placeholder="Jalgaon City → MIDC" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Distance (km)</label>
+          <input id="mrDist" type="number" class="input" step="0.1" placeholder="14.5" />
+        </div>
+        <div class="field">
+          <label>Top Speed (km/h)</label>
+          <input id="mrSpeed" type="number" class="input" placeholder="62" />
+        </div>
+      </div>
+      <button class="btn btn-gold btn-full" onclick="saveManualRide()">Save Ride</button>
+    </div>
+  </div>
+
+  <!-- Add Document Modal -->
+  <div id="docModal" class="modal-bg" onclick="closeModal(event, 'docModal')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="card-head">
+        <span class="card-title">Add Vault Document</span>
+        <button class="pill-btn" onclick="hideModal('docModal')">✕</button>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Doc Type</label>
+          <select id="docType">
+            <option>RC Book</option>
+            <option>Insurance</option>
+            <option>PUC Certificate</option>
+            <option>Driving License</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Expiry Date</label>
+          <input id="docExpiry" type="date" class="input" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Vehicle / Number Note</label>
+        <input id="docNote" type="text" class="input" placeholder="MH-19 • Splendor+" />
+      </div>
+      <button class="btn btn-gold btn-full" onclick="saveVaultDoc()">Save to Vault</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'roadbee_021_black_label_v1';
+
+    const DEFAULT_STATE = {
+      activeVehicleId: 'splendor',
+      petrolRate: 109,
+      dieselRate: 95,
+      pinEnabled: false,
+      pinCode: '0210',
+      vehicles: [
+        { id: 'splendor', name: 'Splendor+', fuel: 'petrol', mileage: 60 },
+        { id: 'shine', name: 'Honda Shine', fuel: 'petrol', mileage: 52 },
+        { id: 'activa', name: 'Activa 5G', fuel: 'petrol', mileage: 42 },
+        { id: 'ktm', name: 'KTM RC 125', fuel: 'petrol', mileage: 34 },
+        { id: 'swift', name: 'Swift 2009', fuel: 'petrol', mileage: 16 }
+      ],
+      rides: [
+        {
+          id: 'sample-1',
+          vehicleId: 'splendor',
+          title: 'Jalgaon Ring Road (Sample)',
+          dist: 12.4,
+          topSpeed: 58,
+          cost: 23,
+          date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
+        }
+      ],
+      expenses: [
+        {
+          id: 'exp-1',
+          vehicleId: 'splendor',
+          type: 'Fuel',
+          amount: 100,
+          note: 'Sample Petrol Fill',
+          date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
+        }
+      ],
+      docs: [
+        { id: 'doc-1', type: 'PUC Certificate', note: 'Splendor+ (Sample)', expiry: '2027-03-15' }
+      ]
+    };
+
+    let state = loadState();
+    let splitFriends = 2;
+    let splitRoundTrip = false;
+    let compareBudget = 100;
+    let qaType = 'Fuel';
+
+    // Ride state
+    let rideMode = null; // 'gps' | 'demo'
+    let watchId = null;
+    let demoTimer = null;
+    let wakeLock = null;
+    let lastPos = null;
+    let liveDistKm = 0;
+    let liveTopSpeed = 0;
+    let currentSpeed = 0;
+
+    // PWA install prompt
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').style.display = 'inline-flex';
+    });
+    function triggerInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => {
+        deferredPrompt = null;
+        document.getElementById('installBtn').style.display = 'none';
+      });
+    }
+
+    // Register Service Worker for offline PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function getActiveVeh() {
+      return state.vehicles.find(v => v.id === state.activeVehicleId) || state.vehicles[0];
+    }
+    function getFuelPrice(veh) {
+      return veh.fuel === 'diesel' ? Number(state.dieselRate) : Number(state.petrolRate);
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // PIN Lock logic
+    let pinBuffer = '';
+    function lockNow() {
+      pinBuffer = '';
+      updatePinDots();
+      document.getElementById('pinScreen').classList.add('open');
+    }
+    function pinKey(d) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += d;
+      updatePinDots();
+      if (pinBuffer.length === 4) {
+        if (pinBuffer === state.pinCode) {
+          document.getElementById('pinScreen').classList.remove('open');
+          pinBuffer = '';
+          updatePinDots();
+        } else {
+          document.getElementById('pinHint').textContent = 'Wrong PIN — Try Again';
+          document.getElementById('pinHint').style.color = '#e45c5c';
+          setTimeout(() => {
+            pinBuffer = '';
+            updatePinDots();
+            document.getElementById('pinHint').textContent = 'Enter 4-Digit Stealth PIN';
+            document.getElementById('pinHint').style.color = '';
+          }, 500);
+        }
+      }
+    }
+    function pinBack() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
+    function pinClear() { pinBuffer = ''; updatePinDots(); }
+    function updatePinDots() {
+      for (let i = 0; i < 4; i++) {
+        document.getElementById('pd' + i).classList.toggle('filled', i < pinBuffer.length);
+      }
+    }
+
+    // Navigation
+    function switchTab(tab) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      renderAll();
+    }
+
+    // Render Vehicle Switcher
+    function renderGarageStrip() {
+      const wrap = document.getElementById('garageStrip');
+      wrap.innerHTML = state.vehicles.map(v => {
+        const rate = getFuelPrice(v);
+        const cpk = (rate / v.mileage).toFixed(2);
+        return `
+          <div class="veh-chip ${v.id === state.activeVehicleId ? 'active' : ''}" onclick="selectVehicle('${v.id}')">
+            <div class="veh-name">${v.name}</div>
+            <div class="veh-meta">${v.mileage} km/L • ₹${cpk}/km</div>
+          </div>`;
+      }).join('');
+    }
+
+    function selectVehicle(id) {
+      state.activeVehicleId = id;
+      saveState();
+      renderAll();
+    }
+
+    // Cockpit Rendering
+    function updateDial(speed, maxSpeed = 120) {
+      const clamped = Math.max(0, Math.min(speed, maxSpeed));
+      const totalLen = 362;
+      const offset = totalLen - (clamped / maxSpeed) * totalLen;
+      document.getElementById('dialArc').style.strokeDashoffset = offset.toFixed(1);
+      document.getElementById('dialValue').textContent = speed.toFixed(1);
+    }
+
+    function renderCockpit() {
+      const v = getActiveVeh();
+      const rate = getFuelPrice(v);
+      const cpk = rate / v.mileage;
+      document.getElementById('cockpitVehTitle').textContent = `${v.name.toUpperCase()} • COCKPIT`;
+      document.getElementById('fuelRateTag').textContent = `${v.fuel === 'diesel' ? 'Diesel' : 'Petrol'} ₹${rate}/L`;
+      document.getElementById('vehCostPerKm').textContent = `₹${cpk.toFixed(2)}`;
+      document.getElementById('liveDist').textContent = `${liveDistKm.toFixed(2)} km`;
+      document.getElementById('liveCost').textContent = `₹${Math.round(liveDistKm * cpk)}`;
+      document.getElementById('qaVehName').textContent = v.name;
+      document.getElementById('splitVehBadge').textContent = `${v.name} (${v.mileage} km/L)`;
+
+      if (!rideMode) {
+        updateDial(0);
+        document.getElementById('dialUnit').textContent = `KM/H • ${v.mileage} KM/L`;
+        const b = document.getElementById('rideStatusBadge');
+        b.textContent = 'STANDBY';
+        b.className = 'status-badge status-ok';
+      }
+
+      // Recent Rides
+      const list = document.getElementById('recentRidesList');
+      document.getElementById('totalRidesCount').textContent = `${state.rides.length} trips`;
+      if (!state.rides.length) {
+        list.innerHTML = `<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px 0;">No rides logged yet. Tap Start Live Ride or Manual Log.</div>`;
+      } else {
+        list.innerHTML = state.rides.slice(0, 6).map(r => {
+          const veh = state.vehicles.find(x => x.id === r.vehicleId);
+          return `
+            <div class="log-item">
+              <div>
+                <div class="log-title">${r.title}</div>
+                <div class="log-sub">${veh ? veh.name : r.vehicleId} • ${r.date} • Top ${r.topSpeed || 0} km/h</div>
+              </div>
+              <div class="log-right">
+                <div class="log-amt">${Number(r.dist).toFixed(1)} km</div>
+                <div class="log-sub">Est. ₹${r.cost}</div>
+                <button class="del-btn" onclick="deleteRide('${r.id}')">Remove</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    // Live GPS Ride
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    async function requestWakeLock() {
+      try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+    }
+    function releaseWakeLock() {
+      try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch {}
+    }
+
+    function toggleLiveRide() {
+      if (rideMode === 'demo') toggleDemoRide();
+      const btn = document.getElementById('liveRideBtn');
+      if (rideMode === 'gps') {
+        stopAndSaveRide('Live GPS Ride');
+        btn.textContent = 'Start Live Ride';
+        btn.className = 'btn btn-gold';
+        return;
+      }
+      if (!navigator.geolocation) {
+        toast('GPS not available — use Manual Log');
+        return;
+      }
+      rideMode = 'gps';
+      liveDistKm = 0; liveTopSpeed = 0; currentSpeed = 0; lastPos = null;
+      requestWakeLock();
+      btn.textContent = 'Stop & Save Ride';
+      btn.className = 'btn btn-danger';
+      const b = document.getElementById('rideStatusBadge');
+      b.textContent = 'GPS LIVE';
+      b.className = 'status-badge status-warn';
+      document.getElementById('dialUnit').textContent = 'KM/H • TRACKING';
+
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const { latitude, longitude, speed } = pos.coords;
+          const spd = speed && speed > 0 ? speed * 3.6 : 0;
+          if (lastPos) {
+            const seg = haversineKm(lastPos.lat, lastPos.lon, latitude, longitude);
+            if (seg > 0.005 && seg < 0.8) liveDistKm += seg;
+          }
+          lastPos = { lat: latitude, lon: longitude };
+          currentSpeed = spd;
+          if (spd > liveTopSpeed) liveTopSpeed = spd;
+          updateDial(currentSpeed);
+          renderCockpit();
+        },
+        () => toast('Enable Location / GPS permission'),
+        { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+      );
+    }
+
+    function toggleDemoRide() {
+      if (rideMode === 'gps') toggleLiveRide();
+      const btn = document.getElementById('demoRideBtn');
+      if (rideMode === 'demo') {
+        stopAndSaveRide('Demo Simulation Ride');
+        btn.textContent = 'Demo Ride';
+        return;
+      }
+      rideMode = 'demo';
+      liveDistKm = 0; liveTopSpeed = 0; currentSpeed = 18;
+      btn.textContent = 'Stop Demo';
+      const b = document.getElementById('rideStatusBadge');
+      b.textContent = 'SIMULATION';
+      b.className = 'status-badge status-warn';
+      document.getElementById('dialUnit').textContent = 'KM/H • DEMO MODE';
+
+      let tick = 0;
+      demoTimer = setInterval(() => {
+        tick++;
+        currentSpeed = Math.max(12, Math.min(86, 42 + Math.sin(tick * 0.45) * 26 + (Math.random() * 6 - 3)));
+        if (currentSpeed > liveTopSpeed) liveTopSpeed = currentSpeed;
+        liveDistKm += currentSpeed / 3600;
+        updateDial(currentSpeed);
+        renderCockpit();
+      }, 650);
+    }
+
+    function stopAndSaveRide(label) {
+      if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+      if (demoTimer !== null) { clearInterval(demoTimer); demoTimer = null; }
+      releaseWakeLock();
+      const v = getActiveVeh();
+      const dist = Number(liveDistKm.toFixed(2));
+      const top = Math.round(liveTopSpeed);
+      if (dist >= 0.05) {
+        const cost = Math.round((dist / v.mileage) * getFuelPrice(v));
+        state.rides.unshift({
+          id: 'r-' + Date.now(),
+          vehicleId: v.id,
+          title: label,
+          dist,
+          topSpeed: top,
+          cost,
+          date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
+        });
+        saveState();
+        toast(`Ride Saved (${dist} km • ₹${cost})`);
+      } else {
+        toast('Ride stopped');
+      }
+      rideMode = null; liveDistKm = 0; currentSpeed = 0;
+      renderAll();
+    }
+
+    function deleteRide(id) {
+      state.rides = state.rides.filter(r => r.id !== id);
+      saveState();
+      renderAll();
+      toast('Ride removed');
+    }
+
+    // Split & Compare
+    function renderSplitControls() {
+      document.getElementById('friendChips').innerHTML = [1,2,3,4,5,6].map(n =>
+        `<button class="mini-chip ${n === splitFriends ? 'active' : ''}" onclick="setFriends(${n})">${n} ${n===1?'Solo':'Friends'}</button>`
+      ).join('');
+      document.getElementById('roundTripSwitch').classList.toggle('on', splitRoundTrip);
+      document.getElementById('budgetChips').innerHTML = [50,100,200,500].map(a =>
+        `<button class="mini-chip ${a === compareBudget ? 'active' : ''}" onclick="setCmpBudget(${a})">₹${a}</button>`
+      ).join('');
+      calcSplit();
+      renderCompareBars();
+    }
+    function setFriends(n) { splitFriends = n; renderSplitControls(); }
+    function toggleRoundTrip() { splitRoundTrip = !splitRoundTrip; renderSplitControls(); }
+    function setCmpBudget(a) { compareBudget = a; renderSplitControls(); }
+
+    function getSplitData() {
+      const v = getActiveVeh();
+      const baseDist = Math.max(0, Number(document.getElementById('spDist').value) || 0);
+      const extra = Math.max(0, Number(document.getElementById('spExtra').value) || 0);
+      const totalDist = splitRoundTrip ? baseDist * 2 : baseDist;
+      const rate = getFuelPrice(v);
+      const fuelL = totalDist / v.mileage;
+      const fuelCost = fuelL * rate;
+      const totalCost = fuelCost + extra;
+      const perHead = totalCost / splitFriends;
+      return { v, totalDist, fuelL, fuelCost, extra, totalCost, perHead };
+    }
+
+    function calcSplit() {
+      const d = getSplitData();
+      document.getElementById('rcDist').textContent = `${d.totalDist.toFixed(1)} km`;
+      document.getElementById('rcFuel').textContent = `${d.fuelL.toFixed(2)} L`;
+      document.getElementById('rcFuelCost').textContent = `₹${Math.round(d.fuelCost)}`;
+      document.getElementById('rcTotal').textContent = `₹${Math.round(d.totalCost)}`;
+      document.getElementById('rcPerHead').textContent = `₹${Math.ceil(d.perHead)}`;
+      document.getElementById('rcPerNote').textContent = `Split among ${splitFriends} ${splitFriends===1?'person':'friends'}`;
+    }
+
+    function copyMarathiReceipt() {
+      const d = getSplitData();
+      const msg =
+`🏍️ *RoadBee 021 — ट्रिप हिशोब*
+• गाडी: ${d.v.name} (${d.v.mileage} km/L)
+• एकूण अंतर: ${d.totalDist.toFixed(1)} km ${splitRoundTrip ? '(येऊन-जाऊन)' : ''}
+• पेट्रोल खर्च: ₹${Math.round(d.fuelCost)} (${d.fuelL.toFixed(2)} L)
+${d.extra > 0 ? `• इतर खर्च (चहा/टोल): ₹${d.extra}\n` : ''}• एकूण खर्च: ₹${Math.round(d.totalCost)}
+• मित्र: ${splitFriends}
+👉 *प्रत्येकी वाटा: ₹${Math.ceil(d.perHead)}*`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(() => toast('WhatsApp हिशोब कॉपी झाला!'));
+      } else {
+        prompt('Copy message:', msg);
+      }
+    }
+
+    function saveSplitToLog() {
+      const d = getSplitData();
+      if (d.totalDist <= 0) return;
+      state.rides.unshift({
+        id: 'sp-' + Date.now(),
+        vehicleId: d.v.id,
+        title: `Group Trip (${splitFriends} friends)`,
+        dist: d.totalDist,
+        topSpeed: 0,
+        cost: Math.round(d.totalCost),
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
+      });
+      saveState();
+      renderAll();
+      toast('Group trip saved to Logbook');
+    }
+
+    function renderCompareBars() {
+      document.getElementById('cmpBudgetLbl').textContent = `₹${compareBudget}`;
+      const rows = state.vehicles.map(v => {
+        const liters = compareBudget / getFuelPrice(v);
+        const range = liters * v.mileage;
+        return { v, range };
+      });
+      const maxR = Math.max(...rows.map(r => r.range), 1);
+      document.getElementById('compareBars').innerHTML = rows.map(r => `
+        <div class="bar-item">
+          <div class="bar-head">
+            <span>${r.v.name}</span>
+            <strong style="color:var(--gold-bright);">${Math.round(r.range)} km</strong>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(r.range / maxR) * 100}%"></div></div>
+        </div>`).join('');
+    }
+
+    // Logbook
+    function renderLogbook() {
+      const totalKm = state.rides.reduce((s, r) => s + Number(r.dist || 0), 0);
+      const totalExp = state.expenses.reduce((s, e) => s + (e.type === 'Odometer' ? 0 : Number(e.amount || 0)), 0);
+      document.getElementById('lbKm').textContent = totalKm.toFixed(1);
+      document.getElementById('lbSpend').textContent = `₹${Math.round(totalExp)}`;
+      document.getElementById('lbEntries').textContent = state.rides.length + state.expenses.length;
+
+      const cpks = state.vehicles.map(v => ({ v, cpk: getFuelPrice(v) / v.mileage }));
+      const maxCpk = Math.max(...cpks.map(x => x.cpk), 1);
+      document.getElementById('costPerKmBars').innerHTML = cpks.map(x => `
+        <div class="bar-item">
+          <div class="bar-head">
+            <span>${x.v.name} (${x.v.mileage} km/L)</span>
+            <strong style="color:var(--gold-bright);">₹${x.cpk.toFixed(2)} / km</strong>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(x.cpk / maxCpk) * 100}%"></div></div>
+        </div>`).join('');
+
+      const list = document.getElementById('expenseHistoryList');
+      if (!state.expenses.length) {
+        list.innerHTML = `<div style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0;">Tap the center gold + button to log Fuel, Service or Chai.</div>`;
+      } else {
+        list.innerHTML = state.expenses.map(e => {
+          const veh = state.vehicles.find(x => x.id === e.vehicleId);
+          return `
+            <div class="log-item">
+              <div>
+                <div class="log-title">${e.type} — ${e.note || 'Entry'}</div>
+                <div class="log-sub">${veh ? veh.name : e.vehicleId} • ${e.date}</div>
+              </div>
+              <div class="log-right">
+                <div class="log-amt">${e.type === 'Odometer' ? e.amount + ' km' : '₹' + e.amount}</div>
+                <button class="del-btn" onclick="deleteExpense('${e.id}')">Remove</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+      renderAll();
+      toast('Entry deleted');
+    }
+
+    // Vault & Settings
+    function renderVault() {
+      const list = document.getElementById('vaultDocsList');
+      if (!state.docs.length) {
+        list.innerHTML = `<div style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0;">No documents added. Tap + Add Doc to track expiry.</div>`;
+      } else {
+        list.innerHTML = state.docs.map(d => {
+          const days = Math.ceil((new Date(d.expiry) - new Date()) / (1000 * 60 * 60 * 24));
+          const cls = days < 0 ? 'status-danger' : days <= 30 ? 'status-warn' : 'status-ok';
+          const lbl = days < 0 ? 'EXPIRED' : `${days}d left`;
+          return `
+            <div class="log-item">
+              <div>
+                <div class="log-title">${d.type}</div>
+                <div class="log-sub">${d.note} • Exp: ${d.expiry}</div>
+              </div>
+              <div class="log-right">
+                <span class="status-badge ${cls}" style="font-size:9.5px;padding:3px 9px;">${lbl}</span><br/>
+                <button class="del-btn" onclick="deleteDoc('${d.id}')">Remove</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      document.getElementById('cfgPetrol').value = state.petrolRate;
+      document.getElementById('cfgDiesel').value = state.dieselRate;
+      const swift = state.vehicles.find(v => v.id === 'swift');
+      document.getElementById('swiftFuelSub').textContent = `${swift.fuel === 'diesel' ? 'Diesel' : 'Petrol'} (${swift.mileage} km/L)`;
+
+      document.getElementById('mileageEditors').innerHTML = state.vehicles.map(v => `
+        <div class="toggle-row" style="padding:7px 0;">
+          <span style="font-size:13px;">${v.name}</span>
+          <input type="number" class="input" style="width:92px;padding:7px 10px;text-align:right;" value="${v.mileage}" min="5" max="120" onchange="updateMileage('${v.id}', this.value)" />
+        </div>`).join('');
+
+      document.getElementById('pinToggleSwitch').classList.toggle('on', state.pinEnabled);
+      document.getElementById('lockTopBtn').style.display = state.pinEnabled ? 'inline-flex' : 'none';
+    }
+
+    function saveFuelRates() {
+      state.petrolRate = Number(document.getElementById('cfgPetrol').value) || 109;
+      state.dieselRate = Number(document.getElementById('cfgDiesel').value) || 95;
+      saveState();
+      renderAll();
+      toast('Fuel rates updated');
+    }
+    function toggleSwiftFuel() {
+      const swift = state.vehicles.find(v => v.id === 'swift');
+      if (swift.fuel === 'petrol') { swift.fuel = 'diesel'; swift.mileage = 21; }
+      else { swift.fuel = 'petrol'; swift.mileage = 16; }
+      saveState();
+      renderAll();
+      toast(`Swift switched to ${swift.fuel.toUpperCase()}`);
+    }
+    function updateMileage(id, val) {
+      const v = state.vehicles.find(x => x.id === id);
+      if (v && Number(val) > 0) {
+        v.mileage = Number(val);
+        saveState();
+        renderAll();
+        toast(`${v.name} mileage saved`);
+      }
+    }
+    function togglePinLock() {
+      state.pinEnabled = !state.pinEnabled;
+      saveState();
+      renderVault();
+      toast(state.pinEnabled ? `Stealth PIN Enabled (${state.pinCode})` : 'PIN Lock Disabled');
+    }
+    function changePinPrompt() {
+      const np = prompt('Enter new 4-digit PIN:', state.pinCode);
+      if (np && /^\d{4}$/.test(np.trim())) {
+        state.pinCode = np.trim();
+        state.pinEnabled = true;
+        saveState();
+        renderVault();
+        toast('New 4-digit PIN saved');
+      } else if (np !== null) {
+        toast('PIN must be exactly 4 digits');
+      }
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `roadbee_021_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      toast('Offline backup exported');
+    }
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed.vehicles) {
+            state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+            saveState();
+            renderAll();
+            toast('Backup restored successfully');
+          } else toast('Invalid backup file');
+        } catch { toast('Could not read JSON'); }
+      };
+      reader.readAsText(file);
+    }
+
+    // Modals
+    function openQuickAddModal() { document.getElementById('quickModal').classList.add('open'); }
+    function openManualRideModal() { document.getElementById('manualRideModal').classList.add('open'); }
+    function openDocModal() { document.getElementById('docModal').classList.add('open'); }
+    function hideModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeModal(e, id) { if (e.target.id === id) hideModal(id); }
+
+    function setQaType(t, btn) {
+      qaType = t;
+      document.querySelectorAll('#qaTypeChips .mini-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function saveQuickEntry() {
+      const amt = Number(document.getElementById('qaAmt').value);
+      const note = document.getElementById('qaNote').value.trim();
+      if (!amt || amt <= 0) { toast('Enter valid amount'); return; }
+      const v = getActiveVeh();
+      state.expenses.unshift({
+        id: 'ex-' + Date.now(),
+        vehicleId: v.id,
+        type: qaType,
+        amount: amt,
+        note: note || qaType,
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
+      });
+      saveState();
+      document.getElementById('qaAmt').value = '';
+      document.getElementById('qaNote').value = '';
+      hideModal('quickModal');
+      renderAll();
+      toast(`${qaType} saved (₹${amt})`);
+    }
+
+    function saveManualRide() {
+      const title = document.getElementById('mrTitle').value.trim() || 'Manual Ride';
+      const dist = Number(document.getElementById('mrDist').value);
+      const spd = Number(document.getElementById('mrSpeed').value) || 0;
+      if (!dist || dist <= 0) { toast('Enter distance in km'); return; }
+      const v = getActiveVeh();
+      const cost = Math.round((dist / v.mileage) * getFuelPrice(v));
+      state.rides.unshift({
+        id: 'mr-' + Date.now(),
+        vehicleId: v.id,
+        title,
+        dist,
+        topSpeed: spd,
+        cost,
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
+      });
+      saveState();
+      document.getElementById('mrTitle').value = '';
+      document.getElementById('mrDist').value = '';
+      document.getElementById('mrSpeed').value = '';
+      hideModal('manualRideModal');
+      renderAll();
+      toast(`Ride saved (${dist} km)`);
+    }
+
+    function saveVaultDoc() {
+      const type = document.getElementById('docType').value;
+      const expiry = document.getElementById('docExpiry').value;
+      const note = document.getElementById('docNote').value.trim() || getActiveVeh().name;
+      if (!expiry) { toast('Pick expiry date'); return; }
+      state.docs.unshift({ id: 'd-' + Date.now(), type, expiry, note });
+      saveState();
+      document.getElementById('docNote').value = '';
+      hideModal('docModal');
+      renderAll();
+      toast('Document saved in Vault');
+    }
+    function deleteDoc(id) {
+      state.docs = state.docs.filter(d => d.id !== id);
+      saveState();
+      renderAll();
+      toast('Document removed');
+    }
+
+    function renderAll() {
+      renderGarageStrip();
+      renderCockpit();
+      renderSplitControls();
+      renderLogbook();
+      renderVault();
+    }
+
+    // Boot
+    renderAll();
+    if (state.pinEnabled) lockNow();
+  </script>
+</body>
+</html>
